@@ -50,9 +50,16 @@ async function loadMenu() {
     return;
   }
 
-  document.getElementById("menu").innerHTML = data
-    .map(item => `<p>${item.item_name} - ₹${item.price}</p>`)
-    .join("");
+  document.getElementById("menu").innerHTML = data.map(item => `
+  <div class="food-card">
+    <h3>${item.item_name}</h3>
+    <p>${item.description || "Delicious food"}</p>
+    <p class="price">₹${item.price}</p>
+    <button onclick="alert('${item.item_name} added to cart!')">
+      Add to Cart
+    </button>
+  </div>
+`).join("");
 }
 
 loadMenu();
