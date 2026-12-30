@@ -45,15 +45,15 @@ async function placeOrder() {
 
   const total = cart.reduce((sum, item) => sum + item.price, 0);
 
-  const { error } = await supabaseClient
-    .from("orders")
-    .insert([{
-      customer_name: name,
-      phone: phone,
-      address: address,
-      items: cart,
-      total: total
-    }]);
+  const { error } = await window.supabaseClient
+  .from("orders")
+  .insert([{
+    customer_name: name,
+    phone: phone,
+    address: address,
+    items: cart,
+    total: total
+  }]);
 
   if (error) {
     alert(error.message);
