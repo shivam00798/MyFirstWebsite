@@ -147,10 +147,11 @@ footer {
   }
 }
 #cart {
-  background: #202020;
-  padding: 20px;
-  margin: 20px auto;
-  max-width: 800px;
-  border-radius: 15px;
-  color: white;
+  .food-card img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  }
 }
