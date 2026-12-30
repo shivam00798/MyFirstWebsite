@@ -1,0 +1,148 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #101010;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+/* Navigation */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  background: #171717;
+}
+
+nav h2 {
+  color: #e8b75a;
+  margin: 0;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+/* Hero section */
+.hero {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(#0009, #000b),
+  url("https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1400");
+  background-size: cover;
+  background-position: center;
+}
+
+.hero h1 {
+  font-size: clamp(35px, 7vw, 65px);
+  color: #f3c66b;
+  margin-bottom: 15px;
+}
+
+.hero p {
+  color: #eee;
+  font-size: 18px;
+}
+
+/* Menu */
+.menu-section {
+  padding: 55px 7%;
+  text-align: center;
+}
+
+.menu-section h2 {
+  color: #f3c66b;
+  font-size: 35px;
+  margin-bottom: 30px;
+}
+
+#menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* Food cards */
+.food-card {
+  background: #202020;
+  border: 1px solid #383838;
+  border-radius: 18px;
+  padding: 25px;
+  transition: 0.3s;
+}
+
+.food-card:hover {
+  transform: translateY(-8px);
+  border-color: #e8b75a;
+  box-shadow: 0 10px 30px #0008;
+}
+
+.food-card h3 {
+  color: #f3c66b;
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.food-card p {
+  color: #ccc;
+  margin: 10px 0;
+}
+
+.food-card .price {
+  color: #f3c66b;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.food-card button {
+  background: #e8b75a;
+  color: #111;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 25px;
+  margin-top: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.food-card button:hover {
+  background: white;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 25px;
+  background: #171717;
+  color: #aaa;
+}
+
+@media (max-width: 600px) {
+  nav {
+    padding: 18px;
+  }
+
+  nav a {
+    margin-left: 10px;
+    font-size: 13px;
+  }
+
+  .menu-section {
+    padding: 40px 18px;
+  }
+}
