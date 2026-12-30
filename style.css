@@ -146,3 +146,11 @@ footer {
     padding: 40px 18px;
   }
 }
+#cart {
+  background: #202020;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 800px;
+  border-radius: 15px;
+  color: white;
+}
