@@ -50,16 +50,28 @@ async function loadMenu() {
     return;
   }
 
-  document.getElementById("menu").innerHTML = data.map(item => `
-  <div class="food-card">
-    <h3>${item.item_name}</h3>
-    <p>${item.description || "Delicious food"}</p>
-    <p class="price">₹${item.price}</p>
-    <button onclick="alert('${item.item_name} added to cart!')">
-      Add to Cart
-    </button>
-  </div>
-`).join("");
+  
+document.getElementById("menu").innerHTML = data.map(item => {
+  const images = {
+    Pizza: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500",
+    Burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500",
+    Sandwich: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500",
+    Pasta: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500"
+  };
+
+  return `
+    <div class="food-card">
+      <img src="${images[item.item_name] || ''}" alt="${item.item_name}">
+      <h3>${item.item_name}</h3>
+      <p>${item.description || "Delicious food"}</p>
+      <p class="price">₹${item.price}</p>
+      <button onclick="alert('${item.item_name} added to cart!')">
+        Add to Cart
+      </button>
+    </div>
+  `;
+}).join("");
+
 }
 
 loadMenu();
