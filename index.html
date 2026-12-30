@@ -56,13 +56,13 @@
 const SUPABASE_URL = "https://xplvdoraihoaixvooxyt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NFieS_snA5lwZc75gVQJnA_RSyYes-l";
 
-const supabaseClient = supabase.createClient(
+window.supabaseClient = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
 async function loadMenu() {
-  const { data, error } = await supabaseClient
+const { data, error } = await window.supabaseClient
     .from("menu")
     .select("*");
 
