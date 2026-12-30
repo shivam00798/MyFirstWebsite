@@ -21,6 +21,40 @@
 <h2>My Photo</h2>
 <img src="20231024171127668.jpg" width="200" alt="Shivam">
 <p>Shivam Surnar</p>
+
+    <h2>Our Restaurant Menu</h2>
+
+<div id="menu"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://xplvdoraihoaixvooxyt.supabase.co";
+const SUPABASE_KEY = "YAHAN_APNI_PUBLISHABLE_KEY_DAAL";
+
+const supabaseClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadMenu() {
+  const { data, error } = await supabaseClient
+    .from("menu")
+    .select("*");
+
+  if (error) {
+    document.getElementById("menu").innerText = error.message;
+    return;
+  }
+
+  document.getElementById("menu").innerHTML = data
+    .map(item => `<p>${item.item_name} - ₹${item.price}</p>`)
+    .join("");
+}
+
+loadMenu();
+</script>
+    
 </body>
 </html>
 
