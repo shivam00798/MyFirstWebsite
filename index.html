@@ -1,106 +1,273 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <head>
-    <link rel="stylesheet" href="style.css">
-    <title>Shivam's Website</title>
-    <title>Shivam's Website</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shivam Restaurant</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f8f4ec;color:#252b35}
+header{background:#202b3a;color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-family:'Playfair Display',serif;font-size:25px;color:#e6a16e}
+nav a{color:white;text-decoration:none;margin-left:20px;font-size:13px}
+.hero{padding:75px 8%;min-height:390px;background:linear-gradient(90deg,#202b3aee,#202b3a55),url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1500') center/cover;color:white;display:flex;align-items:center}
+.hero h1{font:700 48px 'Playfair Display';max-width:550px;margin:15px 0}
+.hero p{color:#eee;max-width:480px;line-height:1.7}
+.btn{background:#c66c45;color:white;border:0;padding:13px 22px;border-radius:5px;font-weight:700;cursor:pointer;margin-top:15px}
+section{padding:55px 7%}
+.section-title{text-align:center;font:700 34px 'Playfair Display';margin-bottom:10px}
+.sub{text-align:center;color:#777;margin-bottom:28px}
+#search{display:block;width:min(450px,100%);padding:13px;border:1px solid #ddd;border-radius:6px;margin:15px auto}
+.filters{text-align:center;margin:20px 0}
+.filters button{border:1px solid #c66c45;background:transparent;color:#a85231;padding:9px 14px;border-radius:20px;margin:4px;cursor:pointer}
+.filters button.active{background:#c66c45;color:white}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.food-card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 5px 20px #0000000c}
+.food-card img{width:100%;height:175px;object-fit:cover}
+.food-info{padding:17px}
+.food-info h3{font:700 20px 'Playfair Display';margin-bottom:8px}
+.food-info p{color:#777;font-size:13px;line-height:1.5;min-height:40px}
+.price{color:#b85e3b;font-weight:700;font-size:18px;margin-top:10px}
+.food-info button{background:#202b3a;color:white;border:0;padding:10px 16px;border-radius:5px;margin-top:12px;cursor:pointer}
+.cart-area{background:#eee8dc}
+.cart-box{max-width:700px;margin:auto;background:white;padding:25px;border-radius:10px}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee;align-items:center}
+.qty button{padding:4px 10px;margin:0 4px;cursor:pointer}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ddd;border-radius:5px;font:inherit}
+label{font-size:13px;font-weight:700}
+.total-line{display:flex;justify-content:space-between;margin:12px 0}
+footer{background:#202b3a;color:white;padding:35px 7%;text-align:center;line-height:2}
+@media(max-width:600px){nav a{margin-left:8px;font-size:11px}.hero h1{font-size:36px}.hero{padding:55px 7%}}
+</style>
 </head>
 
-    
-    
-    
-<body style="background-color: black; color: white; text-align: center; font-family: Arial;">
+<body>
 
-    <h2>🛒 Your Cart</h2>
-<div id="cart"></div>
+<header>
+  <div class="logo">Shivam Restaurant</div>
+  <nav>
+    <a href="#menu">Menu</a>
+    <a href="#cart">Cart 🛒 <span id="cartCount">0</span></a>
+  </nav>
+</header>
 
-    <h2>📦 Checkout</h2>
+<div class="hero">
+  <div>
+    <p>WELCOME TO SHIVAM RESTAURANT</p>
+    <h1>Good Food. Great Moments.</h1>
+    <p>Discover delicious flavours, freshly prepared with passion.</p>
+    <a href="#menu"><button class="btn">Explore Menu</button></a>
+  </div>
+</div>
 
-<input id="customerName" placeholder="Your Name">
-<br><br>
+<section id="menu">
+  <h2 class="section-title">Our Menu</h2>
+  <p class="sub">Fresh flavours, made with love.</p>
+  <input id="search" placeholder="Search dishes..." oninput="renderMenu()">
+  <div class="filters" id="filters"></div>
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
 
-<input id="customerPhone" placeholder="Mobile Number">
-<br><br>
+<section class="cart-area" id="cart">
+  <h2 class="section-title">Your Cart 🛒</h2>
+  <p class="sub">Review your order before checkout.</p>
+  <div class="cart-box">
+    <div id="cartItems">Your cart is empty.</div>
+    <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
 
-<textarea id="customerAddress" placeholder="Delivery Address"></textarea>
-<br><br>
+    <div class="total-line"><span>Subtotal</span><b id="subtotal">₹0</b></div>
+    <div class="total-line"><span>GST (5%)</span><b id="gst">₹0</b></div>
+    <div class="total-line"><span>Delivery fee</span><b id="deliveryFee">₹0</b></div>
+    <div class="total-line" style="font-size:20px"><b>Total</b><b id="total">₹0</b></div>
 
-<button onclick="placeOrder()">Place Order</button>
-    
-    
-    <h1>Welcome to Shivam's seb site !</h1>
+    <h3 style="font-family:'Playfair Display';margin:25px 0 15px">Checkout</h3>
 
-    <p>My name is Shivam Naik .</p>
+    <label>Your name</label>
+    <input id="customerName" placeholder="Enter your name">
 
-    <h2>I made this web site using github
-        its simple domain website 
-        
-        if you want to lern that content on 
-        9370078266🚀</h2>
+    <label>Mobile number</label>
+    <input id="customerPhone" type="tel" maxlength="10" placeholder="10-digit mobile number">
 
-    <button style="padding: 12px 25px; background: orange; border: none; border-radius: 8px;">
-        Hello World!
-    </button>
-<h2>My Photo</h2>
-    
-<img src="file_00000000e1b8921181b91c36d2cb8c13.png" width="250" alt="Shivam">
-<p>Shivam Surnar</p>
+    <label>Order type</label>
+    <select id="orderMode" onchange="updateCart()">
+      <option value="Delivery">Delivery</option>
+      <option value="Pickup">Pickup</option>
+    </select>
 
-    <h2>Our Restaurant Menu</h2>
+    <label>Address (required for delivery)</label>
+    <textarea id="customerAddress" placeholder="Enter delivery address"></textarea>
 
-<div id="menu"></div>
+    <button class="btn" style="width:100%" id="placeBtn" onclick="placeOrder()">Place Order</button>
+    <p id="message" style="margin-top:15px;text-align:center"></p>
+  </div>
+</section>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>
+  <h2 style="font-family:'Playfair Display';color:#e6a16e">Shivam Restaurant</h2>
+  <p>Good Food. Great Moments.</p>
+  <p>© 2026 Shivam Restaurant. All rights reserved.</p>
+</footer>
 
 <script>
 const SUPABASE_URL = "https://xplvdoraihoaixvooxyt.supabase.co";
-const SUPABASE_KEY = "sb_publishable_NFieS_snA5lwZc75gVQJnA_RSyYes-l";
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY";
 
-window.supabaseClient = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-async function loadMenu() {
-const { data, error } = await window.supabaseClient
-    .from("menu")
-    .select("*");
+const MENU_ITEMS = [
+{id:1,name:"Smoked Paneer Tikka",category:"Starters",price:290,desc:"Char-grilled paneer with spices.",img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600"},
+{id:2,name:"Crispy Lotus Stem",category:"Starters",price:260,desc:"Crispy lotus stem with a flavourful glaze.",img:"https://images.unsplash.com/photo-1547592180-85f173990554?w=600"},
+{id:3,name:"Charcoal Chicken Skewers",category:"Starters",price:340,desc:"Smoky grilled chicken skewers.",img:"https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600"},
+{id:4,name:"Butter Chicken Royale",category:"Mains",price:420,desc:"Creamy tomato gravy with tender chicken.",img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600"},
+{id:5,name:"Dal Ember (24-Hour)",category:"Mains",price:310,desc:"Slow-cooked black lentils.",img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600"},
+{id:6,name:"Truffle Garlic Naan",category:"Breads & Rice",price:110,desc:"Soft naan with garlic flavour.",img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600"},
+{id:7,name:"Saffron Dum Biryani",category:"Breads & Rice",price:390,desc:"Fragrant dum biryani with saffron.",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=600"},
+{id:8,name:"Warm Gulab Jamun Cheesecake",category:"Desserts",price:250,desc:"A sweet fusion dessert.",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"},
+{id:9,name:"Smoked Mango Cooler",category:"Drinks",price:160,desc:"Refreshing mango cooler.",img:"https://images.unsplash.com/photo-1546173159-315724a31696?w=600"}
+];
 
-  if (error) {
-    document.getElementById("menu").innerText = error.message;
-    return;
-  }
+let cart = {};
+let activeCategory = "All";
 
-  
-document.getElementById("menu").innerHTML = data.map(item => {
-  const images = {
-  Pizza: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500",
-  Berger: "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=500",
-  Sandwich: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500",
-  Pasta: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500"
-};
-
-  return `
-  <div class="food-card">
-    <img src="${images[(item.item_name || '').trim()] || ''}" alt="${item.item_name}" style="width:100%; height:170px; object-fit:cover;">
-    <h3>${item.item_name}</h3>
-    <p>${item.description || "Delicious food"}</p>
-    <p class="price">₹${item.price}</p>
-
-    <button onclick="addToCart('${item.item_name}', ${item.price})">
-      Add to Cart
-    </button>
-  </div>
-`;
-}).join("");
+function renderFilters(){
+ const cats = ["All",...new Set(MENU_ITEMS.map(x=>x.category))];
+ document.getElementById("filters").innerHTML = cats.map(c =>
+ `<button class="${c===activeCategory?'active':''}" onclick="setCategory('${c}')">${c}</button>`
+ ).join("");
 }
 
-loadMenu();
+function setCategory(c){
+ activeCategory=c;
+ renderFilters();
+ renderMenu();
+}
+
+function renderMenu(){
+ const search = document.getElementById("search").value.toLowerCase();
+ const items = MENU_ITEMS.filter(x =>
+ (activeCategory==="All"||x.category===activeCategory) &&
+ x.name.toLowerCase().includes(search)
+ );
+
+ document.getElementById("menuGrid").innerHTML = items.map(x=>`
+ <div class="food-card">
+  <img src="${x.img}" alt="${x.name}">
+  <div class="food-info">
+   <h3>${x.name}</h3>
+   <p>${x.desc}</p>
+   <div class="price">₹${x.price}</div>
+   <button onclick="addToCart(${x.id})">Add to Cart +</button>
+  </div>
+ </div>`).join("");
+}
+
+function addToCart(id){
+ cart[id]=(cart[id]||0)+1;
+ updateCart();
+}
+
+function changeQty(id,n){
+ cart[id]=(cart[id]||0)+n;
+ if(cart[id]<=0) delete cart[id];
+ updateCart();
+}
+
+function updateCart(){
+ const box=document.getElementById("cartItems");
+ const ids=Object.keys(cart);
+
+ document.getElementById("cartCount").innerText=ids.reduce((s,id)=>s+cart[id],0);
+
+ if(!ids.length){
+  box.innerHTML="Your cart is empty.";
+ }else{
+  box.innerHTML=ids.map(id=>{
+   const x=MENU_ITEMS.find(i=>i.id==id);
+   return `<div class="cart-row">
+    <div><b>${x.name}</b><br>₹${x.price} × ${cart[id]}</div>
+    <div class="qty">
+     <button onclick="changeQty(${id},-1)">−</button>
+     ${cart[id]}
+     <button onclick="changeQty(${id},1)">+</button>
+    </div>
+    <b>₹${x.price*cart[id]}</b>
+   </div>`;
+  }).join("");
+ }
+
+ const subtotal=ids.reduce((s,id)=>s+MENU_ITEMS.find(x=>x.id==id).price*cart[id],0);
+ const gst=Math.round(subtotal*0.05);
+ const fee=document.getElementById("orderMode").value==="Delivery"&&subtotal>0?40:0;
+
+ document.getElementById("subtotal").innerText="₹"+subtotal;
+ document.getElementById("gst").innerText="₹"+gst;
+ document.getElementById("deliveryFee").innerText="₹"+fee;
+ document.getElementById("total").innerText="₹"+(subtotal+gst+fee);
+}
+
+async function placeOrder(){
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+ const address=document.getElementById("customerAddress").value.trim();
+ const mode=document.getElementById("orderMode").value;
+ const message=document.getElementById("message");
+ const btn=document.getElementById("placeBtn");
+ const ids=Object.keys(cart);
+
+ if(!ids.length){message.innerText="Please add items to your cart.";return;}
+ if(!name){message.innerText="Please enter your name.";return;}
+ if(!/^[0-9]{10}$/.test(phone)){message.innerText="Enter a valid 10-digit mobile number.";return;}
+ if(mode==="Delivery"&&!address){message.innerText="Please enter your delivery address.";return;}
+
+ const orderItems=ids.map(id=>{
+  const item=MENU_ITEMS.find(x=>x.id==id);
+  return {name:item.name,price:item.price,quantity:cart[id]};
+ });
+
+ const subtotal=orderItems.reduce((s,x)=>s+x.price*x.quantity,0);
+ const gst=Math.round(subtotal*0.05);
+ const fee=mode==="Delivery"?40:0;
+ const total=subtotal+gst+fee;
+
+ btn.disabled=true;
+ btn.innerText="Placing order...";
+ message.innerText="";
+
+ const {data,error}=await db.from("orders").insert([{
+  customer_name:name,
+  phone:phone,
+  address:mode==="Delivery"?address:"Pickup",
+  items:{order_mode:mode,products:orderItems,subtotal:subtotal,gst:gst,delivery_fee:fee},
+  total:total
+ }]).select();
+
+ btn.disabled=false;
+ btn.innerText="Place Order";
+
+ if(error){
+  message.innerText="Order failed: "+error.message;
+  message.style.color="red";
+  return;
+ }
+
+ message.innerText="🎉 Order placed successfully! Thank you, "+name+"!";
+ message.style.color="green";
+
+ cart={};
+ updateCart();
+
+ document.getElementById("customerName").value="";
+ document.getElementById("customerPhone").value="";
+ document.getElementById("customerAddress").value="";
+}
+renderFilters();
+renderMenu();
+updateCart();
 </script>
 
-    <script src="script.js"></script>
-    
 </body>
 </html>
-
