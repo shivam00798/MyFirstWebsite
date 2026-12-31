@@ -118,17 +118,32 @@ const SUPABASE_KEY = "sb_publishable_NFieS_snA5lwZc75gVQJnA_RSyYes-l";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MENU_ITEMS = [
-{id:1,name:"Smoked Paneer Tikka",category:"Starters",price:290,desc:"Char-grilled paneer with spices.",img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600"},
-{id:2,name:"Crispy Lotus Stem",category:"Starters",price:260,desc:"Crispy lotus stem with a flavourful glaze.",img:"https://images.unsplash.com/photo-1547592180-85f173990554?w=600"},
-{id:3,name:"Charcoal Chicken Skewers",category:"Starters",price:340,desc:"Smoky grilled chicken skewers.",img:"https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600"},
-{id:4,name:"Butter Chicken Royale",category:"Mains",price:420,desc:"Creamy tomato gravy with tender chicken.",img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600"},
-{id:5,name:"Dal Ember (24-Hour)",category:"Mains",price:310,desc:"Slow-cooked black lentils.",img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600"},
-{id:6,name:"Truffle Garlic Naan",category:"Breads & Rice",price:110,desc:"Soft naan with garlic flavour.",img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600"},
-{id:7,name:"Saffron Dum Biryani",category:"Breads & Rice",price:390,desc:"Fragrant dum biryani with saffron.",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=600"},
-{id:8,name:"Warm Gulab Jamun Cheesecake",category:"Desserts",price:250,desc:"A sweet fusion dessert.",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"},
-{id:9,name:"Smoked Mango Cooler",category:"Drinks",price:160,desc:"Refreshing mango cooler.",img:"https://images.unsplash.com/photo-1546173159-315724a31696?w=600"}
-];
+let MENU_ITEMS = [];
+
+async function loadMenu() {
+  const { data, error } = await db
+    .from("menu")
+    .select("*")
+    .order("id");
+
+  if (error) {
+    document.getElementById("menuGrid").innerText =
+      "Menu loading error: " + error.message;
+    return;
+  }
+
+  MENU_ITEMS = data.map(item => ({
+    id: item.id,
+    name: item.item_name,
+    category: item.category,
+    price: Number(item.price),
+    desc: item.description,
+    img: item.img
+  }));
+
+  renderFilters();
+  renderMenu();
+}
 
 let cart = {};
 let activeCategory = "All";
