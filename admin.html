@@ -9,14 +9,15 @@
 <style>
 body{margin:0;background:#111827;color:white;font-family:Arial;padding:20px}
 .container{max-width:850px;margin:auto}
-input,button{padding:12px;margin:6px 0;border-radius:8px;border:0}
+input,button,select{padding:12px;margin:6px 0;border-radius:8px;border:0}
 input{width:95%;background:#263244;color:white}
 button{background:#d97757;color:white;font-weight:bold;cursor:pointer}
 .order{background:#263244;padding:16px;border-radius:12px;margin:15px 0}
-small{color:#bbb}
+hr{border-color:#526075}
 </style>
 </head>
 <body>
+
 <div class="container">
 <h1>Shivam Restaurant</h1>
 <h2>Owner Dashboard</h2>
@@ -40,6 +41,7 @@ small{color:#bbb}
 <script>
 const SUPABASE_URL="https://xplvdoraihoaixvooxyt.supabase.co";
 const SUPABASE_KEY="sb_publishable_NFieS_snA5lwZc75gVQJnA_RSyYes-l";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 async function login(){
@@ -47,10 +49,12 @@ async function login(){
   email:document.getElementById("email").value,
   password:document.getElementById("password").value
  });
+
  if(error){
   document.getElementById("message").innerText=error.message;
   return;
  }
+
  showDashboard();
 }
 
@@ -63,56 +67,93 @@ async function showDashboard(){
 async function loadOrders(){
  const box=document.getElementById("orders");
  box.innerText="Loading orders...";
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
- if(error){box.innerText=error.message;return;}
+
+ const {data,error}=await db.from("orders").select("*");
+
+ if(error){
+  box.innerText="Error: "+error.message;
+  return;
+ }
 
  box.innerHTML="";
+
+ if(!data.length){
+  box.innerText="No orders yet.";
+  return;
+ }
+
  data.forEach(order=>{
-  const products=Array.isArray(order.items)?order.items:(order.items?.products||[]);
-  const details=products.map(p=>`${p.name} × ${p.quantity} — ₹${p.price*p.quantity}`).join("<br>");
+  const products=Array.isArray(order.items)
+   ?order.items
+   :(order.items?.products||[]);
+
+  const details=products.map(p=>
+   `${escapeHTML(p.name)} × ${p.quantity} — ₹${Number(p.price)*Number(p.quantity)}`
+  ).join("<br>");
+
   const gst=order.items?.gst||0;
   const subtotal=order.items?.subtotal||0;
   const fee=order.items?.delivery_fee||0;
   const mode=order.items?.order_mode||"";
+
+  const currentStatus=order.status||"Pending";
+
   const div=document.createElement("div");
   div.className="order";
+
   div.innerHTML=`
    <h3>Order #${order.id}</h3>
    <p><b>${escapeHTML(order.customer_name)}</b></p>
    <p>Phone: ${escapeHTML(order.phone)}</p>
    <p>Address: ${escapeHTML(order.address)}</p>
    <hr>
+   <h4>Ordered Items</h4>
    ${details}
    <hr>
    <p>Subtotal: ₹${subtotal}</p>
    <p>GST: ₹${gst}</p>
-   <p>Delivery: ₹${fee}</p>
+   <p>Delivery Fee: ₹${fee}</p>
    <h3>Total: ₹${order.total}</h3>
    <p>Order Type: ${escapeHTML(mode)}</p>
-   <p>Status: ${escapeHTML(order.status||"Pending")}</p>
+   <p>Status: ${escapeHTML(currentStatus)}</p>
+
    <select id="status${order.id}">
-    <option>Pending</option>
-    <option>Preparing</option>
-    <option>Delivered</option>
+    <option ${currentStatus==="Pending"?"selected":""}>Pending</option>
+    <option ${currentStatus==="Preparing"?"selected":""}>Preparing</option>
+    <option ${currentStatus==="Delivered"?"selected":""}>Delivered</option>
    </select>
+
    <button onclick="updateStatus(${order.id})">Update Status</button>
   `;
+
   box.appendChild(div);
  });
 }
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
 async function updateStatus(id){
  const status=document.getElementById("status"+id).value;
- const {error}=await db.from("orders").update({status}).eq("id",id);
- if(error){alert(error.message);return;}
+
+ const {error}=await db.from("orders")
+  .update({status:status})
+  .eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
  alert("Order status updated!");
- loadOrders();
+ await loadOrders();
 }
 
 async function logout(){
@@ -124,5 +165,6 @@ db.auth.getSession().then(({data})=>{
  if(data.session) showDashboard();
 });
 </script>
+
 </body>
 </html>
