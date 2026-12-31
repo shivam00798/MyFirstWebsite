@@ -258,7 +258,7 @@ async function placeOrder(){
   address:mode==="Delivery"?address:"Pickup",
   items:{order_mode:mode,products:orderItems,subtotal:subtotal,gst:gst,delivery_fee:fee},
   total:total
- }]).select();
+ }]);
 
  btn.disabled=false;
  btn.innerText="Place Order";
