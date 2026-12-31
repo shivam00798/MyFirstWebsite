@@ -4,69 +4,229 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shivam Restaurant - Admin</title>
+<title>Shivam Restaurant | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
 <style>
-body{margin:0;background:#111827;color:white;font-family:Arial;padding:20px}
-.container{max-width:850px;margin:auto}
-input,button,select{padding:12px;margin:6px 0;border-radius:8px;border:0}
-input{width:95%;background:#263244;color:white}
-button{background:#d97757;color:white;font-weight:bold;cursor:pointer}
-.order{background:#263244;padding:16px;border-radius:12px;margin:15px 0}
-hr{border-color:#526075}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#10100f;
+ color:#f5f0e6;
+ font-family:'DM Sans',Arial,sans-serif;
+}
+:root{--gold:#d6ad60;--muted:#99958c;--panel:#1b1a17;--line:#353127}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#171612;border-right:1px solid var(--line);
+ padding:30px 20px;flex-shrink:0;
+}
+.brand{font-family:'Playfair Display',serif;font-size:25px;color:var(--gold)}
+.brand small{display:block;font:10px 'DM Sans';letter-spacing:4px;color:#aaa;margin-top:8px}
+.nav{margin-top:55px}
+.nav a{
+ display:block;text-decoration:none;color:#aaa;padding:14px 16px;
+ border-radius:10px;margin:8px 0;font-size:14px
+}
+.nav a.active,.nav a:hover{background:#30291d;color:var(--gold)}
+.side-bottom{margin-top:60px;color:#777;font-size:12px;line-height:1.8}
+.main{flex:1;padding:35px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px}
+h1{font-family:'Playfair Display',serif;font-size:32px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-top:8px}
+.gold{color:var(--gold)}
+.actions{display:flex;gap:10px}
+.btn{
+ background:var(--gold);color:#17130c;border:0;border-radius:8px;
+ padding:11px 17px;font-weight:700
+}
+.btn.secondary{background:#29271f;color:var(--gold);border:1px solid #4b402c}
+.stats{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:17px;margin:35px 0
+}
+.stat{
+ background:linear-gradient(145deg,#242119,#191815);
+ border:1px solid var(--line);border-radius:15px;padding:23px
+}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:30px;font-weight:700;margin-top:14px;color:var(--gold)}
+.stat-note{font-size:11px;color:#888;margin-top:7px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:30px 0 17px}
+.section-head h2{font-family:'Playfair Display',serif;font-size:23px;margin:0}
+.order{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:22px;margin-bottom:17px
+}
+.order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.order-id{font-weight:700;font-size:17px}
+.status{
+ font-size:11px;padding:7px 12px;border-radius:20px;
+ background:#30291d;color:var(--gold)
+}
+.customer{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.info-label{font-size:11px;color:#8e897e;margin-bottom:5px}
+.info-value{font-size:14px;overflow-wrap:anywhere}
+.items{margin:20px 0;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.items h4{font-size:12px;color:var(--gold);margin:0 0 12px}
+.item-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:9px 0;color:#ddd}
+.bill{max-width:300px;margin-left:auto}
+.bill-row{display:flex;justify-content:space-between;font-size:13px;color:#aaa;margin:9px 0}
+.bill-row.total{font-size:18px;color:var(--gold);font-weight:700;margin-top:15px}
+.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.order-bottom select{
+ background:#29271f;color:white;border:1px solid #51452d;
+ border-radius:8px;padding:10px
+}
+.empty,.loading{
+ padding:35px;text-align:center;color:#aaa;
+ background:var(--panel);border:1px solid var(--line);border-radius:15px
+}
+#login{
+ max-width:420px;margin:10vh auto;background:var(--panel);
+ border:1px solid var(--line);border-radius:18px;padding:35px
+}
+#login h1{font-size:29px;color:var(--gold)}
+#login input{
+ width:100%;padding:14px;margin:9px 0;
+ background:#29271f;color:white;border:1px solid #51452d;border-radius:8px
+}
+#login .btn{width:100%;margin-top:12px}
+#message{color:#e9a58b;font-size:13px}
+.hidden{display:none}
+@media(max-width:800px){
+ .sidebar{width:180px;padding:22px 12px}
+ .main{padding:25px 18px}
+}
+@media(max-width:600px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:17px 18px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{font-size:21px}
+ .nav{display:flex;margin-top:15px;gap:5px;flex-wrap:wrap}
+ .nav a{padding:9px 12px;margin:0;font-size:12px}
+ .side-bottom{display:none}
+ .main{padding:24px 14px}
+ h1{font-size:25px}
+ .topbar{align-items:flex-start;flex-direction:column}
+ .stats{grid-template-columns:1fr;gap:10px;margin:22px 0}
+ .stat{padding:17px}
+ .stat-value{font-size:25px;margin-top:8px}
+ .order{padding:16px}
+ .customer{grid-template-columns:1fr}
+ .bill{max-width:100%}
+}
 </style>
 </head>
+
 <body>
 
-<div class="container">
-<h1>Shivam Restaurant</h1>
-<h2>Owner Dashboard</h2>
-
 <div id="login">
-<h3>Admin Login</h3>
-<input id="email" type="email" placeholder="Admin email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<p id="message"></p>
+ <h1>Shivam Restaurant</h1>
+ <p class="subtitle">OWNER ACCESS · ADMIN PANEL</p>
+ <h3>Welcome Back</h3>
+ <input id="email" type="email" placeholder="Admin email">
+ <input id="password" type="password" placeholder="Password">
+ <button class="btn" onclick="login()">Sign In →</button>
+ <p id="message"></p>
 </div>
 
-<div id="dashboard" style="display:none">
-<h3>Customer Orders</h3>
-<button onclick="loadOrders()">Refresh Orders</button>
-<button onclick="logout()">Logout</button>
-<div id="orders"></div>
-</div>
+<div class="layout hidden" id="dashboard">
+
+ <aside class="sidebar">
+  <div class="brand">Shivam's<small>RESTAURANT</small></div>
+  <div class="nav">
+   <a href="#overview" class="active">◈ Overview</a>
+   <a href="#orders-section">▤ Orders</a>
+   <a href="#" onclick="loadOrders();return false;">↻ Refresh</a>
+  </div>
+  <div class="side-bottom">
+   PREMIUM OWNER PANEL<br>
+   Management Dashboard
+  </div>
+ </aside>
+
+ <main class="main" id="overview">
+
+  <div class="topbar">
+   <div>
+    <h1>Dashboard <span class="gold">.</span></h1>
+    <p class="subtitle">Welcome back, Owner. Here's your restaurant overview.</p>
+   </div>
+   <div class="actions">
+    <button class="btn secondary" onclick="loadOrders()">↻ Refresh</button>
+    <button class="btn" onclick="logout()">Logout</button>
+   </div>
+  </div>
+
+  <div class="stats">
+   <div class="stat">
+    <div class="stat-label">TOTAL ORDERS</div>
+    <div class="stat-value" id="totalOrders">—</div>
+    <div class="stat-note">All customer orders</div>
+   </div>
+   <div class="stat">
+    <div class="stat-label">TOTAL REVENUE</div>
+    <div class="stat-value" id="totalRevenue">—</div>
+    <div class="stat-note">Based on order totals</div>
+   </div>
+   <div class="stat">
+    <div class="stat-label">PENDING ORDERS</div>
+    <div class="stat-value" id="pendingOrders">—</div>
+    <div class="stat-note">Awaiting preparation</div>
+   </div>
+  </div>
+
+  <section id="orders-section">
+   <div class="section-head">
+    <h2>Recent Orders</h2>
+    <span class="gold" id="orderCount">0 orders</span>
+   </div>
+   <div id="orders" class="loading">Loading orders...</div>
+  </section>
+
+ </main>
 </div>
 
 <script>
 const SUPABASE_URL="https://xplvdoraihoaixvooxyt.supabase.co";
 const SUPABASE_KEY="sb_publishable_NFieS_snA5lwZc75gVQJnA_RSyYes-l";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
 async function login(){
+ const message=document.getElementById("message");
+ message.innerText="Signing in...";
+
  const {error}=await db.auth.signInWithPassword({
   email:document.getElementById("email").value,
   password:document.getElementById("password").value
  });
 
  if(error){
-  document.getElementById("message").innerText=error.message;
+  message.innerText=error.message;
   return;
  }
-
  showDashboard();
 }
 
 async function showDashboard(){
- document.getElementById("login").style.display="none";
- document.getElementById("dashboard").style.display="block";
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
  await loadOrders();
 }
 
 async function loadOrders(){
  const box=document.getElementById("orders");
- box.innerText="Loading orders...";
+ box.innerHTML="Loading orders...";
 
  const {data,error}=await db.from("orders").select("*");
 
@@ -75,69 +235,94 @@ async function loadOrders(){
   return;
  }
 
- box.innerHTML="";
+ const orders=data||[];
+ const revenue=orders.reduce((sum,o)=>sum+Number(o.total||0),0);
+ const pending=orders.filter(o=>(o.status||"Pending")==="Pending").length;
 
- if(!data.length){
-  box.innerText="No orders yet.";
+ document.getElementById("totalOrders").innerText=orders.length;
+ document.getElementById("totalRevenue").innerText="₹"+revenue.toLocaleString("en-IN");
+ document.getElementById("pendingOrders").innerText=pending;
+ document.getElementById("orderCount").innerText=orders.length+" orders";
+
+ if(!orders.length){
+  box.innerHTML='<div class="empty">No orders yet. New orders will appear here.</div>';
   return;
  }
 
- data.forEach(order=>{
+ box.innerHTML="";
+
+ orders.forEach(order=>{
   const products=Array.isArray(order.items)
    ?order.items
    :(order.items?.products||[]);
 
-  const details=products.map(p=>
-   `${escapeHTML(p.name)} × ${p.quantity} — ₹${Number(p.price)*Number(p.quantity)}`
-  ).join("<br>");
-
-  const gst=order.items?.gst||0;
-  const subtotal=order.items?.subtotal||0;
-  const fee=order.items?.delivery_fee||0;
+  const currentStatus=order.status||"Pending";
+  const gst=Number(order.items?.gst||0);
+  const subtotal=Number(order.items?.subtotal||0);
+  const fee=Number(order.items?.delivery_fee||0);
   const mode=order.items?.order_mode||"";
 
-  const currentStatus=order.status||"Pending";
+  const itemHTML=products.map(p=>{
+   const quantity=Number(p.quantity||0);
+   const price=Number(p.price||0);
+   return `<div class="item-row">
+    <span>${escapeHTML(p.name)} × ${quantity}</span>
+    <span>₹${(price*quantity).toLocaleString("en-IN")}</span>
+   </div>`;
+  }).join("");
 
   const div=document.createElement("div");
   div.className="order";
 
   div.innerHTML=`
-   <h3>Order #${order.id}</h3>
-   <p><b>${escapeHTML(order.customer_name)}</b></p>
-   <p>Phone: ${escapeHTML(order.phone)}</p>
-   <p>Address: ${escapeHTML(order.address)}</p>
-   <hr>
-   <h4>Ordered Items</h4>
-   ${details}
-   <hr>
-   <p>Subtotal: ₹${subtotal}</p>
-   <p>GST: ₹${gst}</p>
-   <p>Delivery Fee: ₹${fee}</p>
-   <h3>Total: ₹${order.total}</h3>
-   <p>Order Type: ${escapeHTML(mode)}</p>
-   <p>Status: ${escapeHTML(currentStatus)}</p>
+   <div class="order-top">
+    <div class="order-id">Order #${escapeHTML(order.id)}</div>
+    <span class="status">${escapeHTML(currentStatus)}</span>
+   </div>
 
-   <select id="status${order.id}">
-    <option ${currentStatus==="Pending"?"selected":""}>Pending</option>
-    <option ${currentStatus==="Preparing"?"selected":""}>Preparing</option>
-    <option ${currentStatus==="Delivered"?"selected":""}>Delivered</option>
-   </select>
+   <div class="customer">
+    <div>
+     <div class="info-label">CUSTOMER</div>
+     <div class="info-value">${escapeHTML(order.customer_name)}</div>
+    </div>
+    <div>
+     <div class="info-label">PHONE</div>
+     <div class="info-value">${escapeHTML(order.phone)}</div>
+    </div>
+    <div>
+     <div class="info-label">ADDRESS</div>
+     <div class="info-value">${escapeHTML(order.address)}</div>
+    </div>
+    <div>
+     <div class="info-label">ORDER TYPE</div>
+     <div class="info-value">${escapeHTML(mode)}</div>
+    </div>
+   </div>
 
-   <button onclick="updateStatus(${order.id})">Update Status</button>
+   <div class="items">
+    <h4>ORDER ITEMS</h4>
+    ${itemHTML||"No item details"}
+   </div>
+
+   <div class="bill">
+    <div class="bill-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="bill-row"><span>GST</span><span>₹${gst}</span></div>
+    <div class="bill-row"><span>Delivery</span><span>₹${fee}</span></div>
+    <div class="bill-row total"><span>Total</span><span>₹${Number(order.total||0)}</span></div>
+   </div>
+
+   <div class="order-bottom">
+    <select id="status${escapeHTML(order.id)}">
+     <option ${currentStatus==="Pending"?"selected":""}>Pending</option>
+     <option ${currentStatus==="Preparing"?"selected":""}>Preparing</option>
+     <option ${currentStatus==="Delivered"?"selected":""}>Delivered</option>
+    </select>
+    <button class="btn" onclick="updateStatus('${escapeHTML(order.id)}')">Update Status →</button>
+   </div>
   `;
 
   box.appendChild(div);
  });
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
 }
 
 async function updateStatus(id){
